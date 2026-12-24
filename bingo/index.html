@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bingo de Navidad</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --elevated: #283548;
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.22);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.22);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.2);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px 12px 48px;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .header {
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 10px; margin-bottom: 16px;
+    }
+    h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+    .sub { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+    button {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--elevated);
+      color: var(--text);
+      touch-action: manipulation;
+    }
+    button:active { transform: scale(0.97); }
+    button.primary { background: var(--red); border-color: var(--red); color: #fff; }
+    button.green { background: var(--green-soft); border-color: var(--green); color: #4ade80; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tabs button { flex: 1 1 120px; }
+    .tabs button.active { background: var(--red); border-color: var(--red); color: #fff; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .bombo-top {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      align-items: center;
+    }
+    .ball-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .ball {
+      width: 140px; height: 140px; border-radius: 50%;
+      border: 5px solid var(--red);
+      background: var(--red-soft);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 62px; font-weight: 800; color: #fca5a5;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    .controls button { flex: 1 1 120px; }
+    .recent { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .mini-ball {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--elevated); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 15px;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 5px;
+      margin-top: 10px;
+    }
+    .cell {
+      height: 36px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 600;
+      background: var(--elevated); color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .cell.drawn { background: var(--green-soft); border-color: var(--green); color: #4ade80; font-weight: 800; }
+    .cell.current { background: var(--red); border-color: var(--red); color: #fff; font-weight: 800; }
+    .card-grid-90 {
+      display: grid; grid-template-columns: repeat(9, minmax(0, 1fr));
+      gap: 4px; margin-top: 10px;
+    }
+    .c90 {
+      height: 46px; border-radius: 8px; font-size: 16px; font-weight: 800;
+      padding: 0; display: flex; align-items: center; justify-content: center;
+    }
+    .c90.empty { background: rgba(255,255,255,0.04); border: none; pointer-events: none; }
+    .c90.marked { background: var(--red); border-color: var(--red); color: #fff; }
+    .c90.in-bombo { border-color: var(--green); }
+    .card-grid-5 {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px; margin-top: 10px;
+    }
+    .c5 {
+      min-height: 62px; padding: 6px 4px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; line-height: 1.2; word-break: break-word;
+    }
+    .c5.marked { background: var(--red); border-color: var(--red); color: #fff; font-weight: 800; }
+    .c5.center { background: var(--gold-soft); border-color: var(--gold); color: #fcd34d; font-weight: 800; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .status-line { color: #4ade80; font-weight: 800; font-size: 14px; }
+    .status-bingo { color: #fcd34d; font-weight: 800; font-size: 15px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <h1>🎄 Bingo de Navidad</h1>
+        <p class="sub">Con voz en español por el altavoz, bombo 1–90, cartones y bingo navideño.</p>
+      </div>
+      <button id="voiceBtn" class="green" type="button">🔊 Voz: Activada</button>
+    </div>
+
+    <div class="tabs">
+      <button id="tabBombo" class="active" type="button">Bombo (90 bolas)</button>
+      <button id="tabCartones" type="button">Cartones (90)</button>
+      <button id="tabNavidad" type="button">Bingo Navideño (5×5)</button>
+    </div>
+
+    <!-- BOMBO 90 -->
+    <div id="viewBombo">
+      <div class="panel bombo-top">
+        <div class="ball-wrap">
+          <div id="bigBall" class="ball">--</div>
+          <div style="font-size:13px;color:var(--muted)">Bolas cantadas: <strong id="drawnCount" style="color:var(--text)">0</strong> / 90</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="controls">
+            <button id="drawBtn" class="primary" type="button">Sacar bola</button>
+            <button id="autoBtn" type="button">Auto (4s)</button>
+            <button id="repeatBtn" type="button">Repetir</button>
+            <button id="resetBtn" type="button">Reiniciar</button>
+          </div>
+          <div>
+            <div style="font-size:12px;color:var(--muted)">Últimas bolas</div>
+            <div id="recentBalls" class="recent">
+              <span style="font-size:13px;color:var(--muted)">Pulsa «Sacar bola» para empezar.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="font-size:13px;font-weight:700;color:var(--muted)">Tablero completo (1–90)</div>
+        <div id="board90" class="board"></div>
+      </div>
+    </div>
+
+    <!-- CARTONES 90 -->
+    <div id="viewCartones" class="hidden">
+      <div class="panel row-between">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span style="font-size:13px;color:var(--muted)">Cartones:</span>
+          <button class="cntBtn" data-cnt="1" type="button">1</button>
+          <button class="cntBtn primary" data-cnt="2" type="button">2</button>
+          <button class="cntBtn" data-cnt="4" type="button">4</button>
+        </div>
+        <button id="newCardsBtn" class="primary" type="button">Nuevos cartones</button>
+      </div>
+      <div id="cardsContainer"></div>
+    </div>
+
+    <!-- BINGO NAVIDAD 5x5 -->
+    <div id="viewNavidad" class="hidden">
+      <div class="panel row-between">
+        <div>
+          <div style="font-size:12px;color:var(--muted)">Palabra cantada (<span id="wordCount">0</span>/29)</div>
+          <div id="bigWord" style="font-size:24px;font-weight:800;color:#fca5a5;margin-top:2px;">Pulsa «Sacar palabra»</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="drawWordBtn" class="primary" type="button">Sacar palabra</button>
+          <button id="newWordCardBtn" type="button">Nuevo cartón</button>
+          <button id="resetWordBtn" type="button">Reiniciar</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="row-between">
+          <span style="font-size:14px;font-weight:700">Tu cartón navideño</span>
+          <span id="wordStatus" style="font-size:13px;color:var(--muted)">1 / 25</span>
+        </div>
+        <div id="wordGrid" class="card-grid-5"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CHRISTMAS_WORDS = [
+      "Turrón","Polvorón","Villancico","Belén","Reyes Magos","Árbol","Campanas",
+      "Nochebuena","Mazapán","Doce Uvas","Cava","Roscón","Papá Noel","Carbón",
+      "Acebo","Pandereta","Zambomba","Calcetín","Regalos","Nieve","Trineo",
+      "Muérdago","Lotería","Chimenea","Nochevieja","Cordero","Marisco","Brindis","Luces"
+    ];
+
+    let voiceOn = true;
+    let drawn = [];
+    let autoTimer = null;
+    let cardCount = 2;
+    let cards = [];
+    let markedByCard = {};
+    let wordDrawn = [];
+    let wordCard = [];
+    let wordMarked = new Set(["Estrella"]);
+    let audioCtx = null;
+
+    function playChime() {
+      if (!voiceOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.26);
+      } catch {}
+    }
+
+    function speak(text) {
+      if (!voiceOn || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "es-ES";
+        u.rate = 0.92;
+        const voices = window.speechSynthesis.getVoices();
+        const esVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("es"));
+        if (esVoice) u.voice = esVoice;
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function generateCard90() {
+      for (let attempt = 0; attempt < 50; attempt++) {
+        const colCounts = [1,1,1,1,1,1,1,1,1];
+        let rem = 6;
+        while (rem > 0) {
+          const c = Math.floor(Math.random() * 9);
+          if (colCounts[c] < 3) { colCounts[c]++; rem--; }
+        }
+        const rowCounts = [0,0,0];
+        const grid = [Array(9).fill(false), Array(9).fill(false), Array(9).fill(false)];
+        const cols = [0,1,2,3,4,5,6,7,8].sort((a,b) => colCounts[b] - colCounts[a]);
+        let ok = true;
+        for (const c of cols) {
+          const need = colCounts[c];
+          const rows = [0,1,2].filter(r => rowCounts[r] < 5).sort((a,b) => rowCounts[a] - rowCounts[b] || Math.random() - 0.5);
+          if (rows.length < need) { ok = false; break; }
+          for (let k = 0; k < need; k++) { grid[rows[k]][c] = true; rowCounts[rows[k]]++; }
+        }
+        if (!ok || rowCounts[0] !== 5 || rowCounts[1] !== 5 || rowCounts[2] !== 5) continue;
+        const card = [Array(9).fill(null), Array(9).fill(null), Array(9).fill(null)];
+        for (let c = 0; c < 9; c++) {
+          const min = c === 0 ? 1 : c * 10;
+          const max = c === 8 ? 90 : c * 10 + 9;
+          const pool = [];
+          for (let n = min; n <= max; n++) pool.push(n);
+          const picked = shuffle(pool).slice(0, colCounts[c]).sort((a,b) => a - b);
+          let idx = 0;
+          for (let r = 0; r < 3; r++) if (grid[r][c]) card[r][c] = picked[idx++];
+        }
+        return card;
+      }
+      return [[1,12,null,34,null,55,67,null,81],[null,18,24,null,45,null,69,73,86],[7,null,29,38,49,59,null,79,null]];
+    }
+
+    function renderBoard() {
+      const drawnSet = new Set(drawn);
+      const last = drawn.length ? drawn[drawn.length - 1] : null;
+      document.getElementById("bigBall").textContent = last !== null ? last : "--";
+      document.getElementById("drawnCount").textContent = drawn.length;
+      const recentEl = document.getElementById("recentBalls");
+      const rec = drawn.slice(-6, -1).reverse();
+      recentEl.innerHTML = rec.length
+        ? rec.map(n => `<div class="mini-ball">${n}</div>`).join("")
+        : `<span style="font-size:13px;color:var(--muted)">Pulsa «Sacar bola» para empezar.</span>`;
+
+      const boardEl = document.getElementById("board90");
+      let html = "";
+      for (let n = 1; n <= 90; n++) {
+        const cls = n === last ? "cell current" : drawnSet.has(n) ? "cell drawn" : "cell";
+        html += `<div class="${cls}">${n}</div>`;
+      }
+      boardEl.innerHTML = html;
+      renderCards();
+    }
+
+    function drawBall() {
+      if (drawn.length >= 90) { stopAuto(); return; }
+      const used = new Set(drawn);
+      const rem = [];
+      for (let n = 1; n <= 90; n++) if (!used.has(n)) rem.push(n);
+      const next = rem[Math.floor(Math.random() * rem.length)];
+      drawn.push(next);
+      playChime();
+      speak(`El ${next}`);
+      renderBoard();
+    }
+
+    function stopAuto() {
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+      const btn = document.getElementById("autoBtn");
+      btn.textContent = "Auto (4s)";
+      btn.classList.remove("green");
+    }
+
+    function renderCards() {
+      const drawnSet = new Set(drawn);
+      const container = document.getElementById("cardsContainer");
+      container.innerHTML = cards.map((card, idx) => {
+        const marked = markedByCard[idx] || new Set();
+        const rowsDone = card.filter(row => row.filter(c => c !== null).every(n => marked.has(n))).length;
+        const statusHtml = rowsDone === 3
+          ? `<span class="status-bingo">🎉 ¡BINGO!</span>`
+          : rowsDone > 0
+          ? `<span class="status-line">✨ ¡LÍNEA! (${rowsDone}/3)</span>`
+          : `<span style="font-size:13px;color:var(--muted)">${marked.size} / 15 marcados</span>`;
+        const cellsHtml = card.flat().map(cell => {
+          if (cell === null) return `<div class="c90 empty"></div>`;
+          const cls = `c90${marked.has(cell) ? " marked" : ""}${drawnSet.has(cell) ? " in-bombo" : ""}`;
+          return `<button type="button" class="${cls}" onclick="toggleC90(${idx},${cell})">${cell}</button>`;
+        }).join("");
+        return `<div class="panel"><div class="row-between"><strong>Cartón #${idx + 1}</strong>${statusHtml}</div><div class="card-grid-90">${cellsHtml}</div></div>`;
+      }).join("");
+    }
+
+    window.toggleC90 = function(idx, num) {
+      if (!markedByCard[idx]) markedByCard[idx] = new Set();
+      if (markedByCard[idx].has(num)) markedByCard[idx].delete(num);
+      else markedByCard[idx].add(num);
+      renderCards();
+    };
+
+    function regenCards(cnt) {
+      cardCount = cnt;
+      cards = Array.from({ length: cnt }, generateCard90);
+      markedByCard = {};
+      document.querySelectorAll(".cntBtn").forEach(b => {
+        b.classList.toggle("primary", Number(b.dataset.cnt) === cnt);
+      });
+      renderCards();
+    }
+
+    function genWordCard() {
+      const picked = shuffle(CHRISTMAS_WORDS).slice(0, 24);
+      wordCard = [];
+      let i = 0;
+      for (let r = 0; r < 5; r++) {
+        const row = [];
+        for (let c = 0; c < 5; c++) row.push(r === 2 && c === 2 ? "Estrella" : picked[i++]);
+        wordCard.push(row);
+      }
+      wordMarked = new Set(["Estrella"]);
+      renderWordCard();
+    }
+
+    function renderWordCard() {
+      let lines = 0;
+      for (let r = 0; r < 5; r++) if (wordCard[r].every(w => wordMarked.has(w))) lines++;
+      for (let c = 0; c < 5; c++) if ([0,1,2,3,4].every(r => wordMarked.has(wordCard[r][c]))) lines++;
+      if ([0,1,2,3,4].every(i => wordMarked.has(wordCard[i][i]))) lines++;
+      if ([0,1,2,3,4].every(i => wordMarked.has(wordCard[i][4 - i]))) lines++;
+      const full = wordCard.every(row => row.every(w => wordMarked.has(w)));
+      const st = document.getElementById("wordStatus");
+      st.innerHTML = full ? `<span class="status-bingo">🎉 ¡BINGO NAVIDEÑO!</span>`
+        : lines > 0 ? `<span class="status-line">✨ ¡LÍNEA! (${lines})</span>`
+        : `${wordMarked.size} / 25`;
+      document.getElementById("wordGrid").innerHTML = wordCard.flat().map((w, idx) => {
+        const isCenter = idx === 12;
+        const cls = isCenter ? "c5 center" : wordMarked.has(w) ? "c5 marked" : "c5";
+        return `<button type="button" class="${cls}" onclick="toggleW('${w.replace(/'/g, "\\'")}')">${isCenter ? "★ Estrella" : w}</button>`;
+      }).join("");
+    }
+
+    window.toggleW = function(w) {
+      if (w === "Estrella") return;
+      if (wordMarked.has(w)) wordMarked.delete(w); else wordMarked.add(w);
+      renderWordCard();
+    };
+
+    // Events
+    document.getElementById("voiceBtn").onclick = () => {
+      voiceOn = !voiceOn;
+      const b = document.getElementById("voiceBtn");
+      b.textContent = voiceOn ? "🔊 Voz: Activada" : "🔇 Voz: Silenciada";
+      b.classList.toggle("green", voiceOn);
+    };
+    document.getElementById("drawBtn").onclick = drawBall;
+    document.getElementById("repeatBtn").onclick = () => {
+      if (drawn.length) speak(`El ${drawn[drawn.length - 1]}`);
+    };
+    document.getElementById("autoBtn").onclick = () => {
+      if (autoTimer) { stopAuto(); return; }
+      drawBall();
+      autoTimer = setInterval(drawBall, 4000);
+      const b = document.getElementById("autoBtn");
+      b.textContent = "Pausar auto";
+      b.classList.add("green");
+    };
+    document.getElementById("resetBtn").onclick = () => { stopAuto(); drawn = []; renderBoard(); };
+    document.getElementById("newCardsBtn").onclick = () => regenCards(cardCount);
+    document.querySelectorAll(".cntBtn").forEach(b => b.onclick = () => regenCards(Number(b.dataset.cnt)));
+
+    document.getElementById("drawWordBtn").onclick = () => {
+      const pool = CHRISTMAS_WORDS.filter(w => !wordDrawn.includes(w));
+      if (!pool.length) return;
+      const next = pool[Math.floor(Math.random() * pool.length)];
+      wordDrawn.push(next);
+      document.getElementById("bigWord").textContent = next;
+      document.getElementById("wordCount").textContent = wordDrawn.length;
+      playChime();
+      speak(next);
+    };
+    document.getElementById("newWordCardBtn").onclick = genWordCard;
+    document.getElementById("resetWordBtn").onclick = () => {
+      wordDrawn = [];
+      document.getElementById("bigWord").textContent = "Pulsa «Sacar palabra»";
+      document.getElementById("wordCount").textContent = "0";
+    };
+
+    function setTab(name) {
+      ["Bombo","Cartones","Navidad"].forEach(t => {
+        document.getElementById("view" + t).classList.toggle("hidden", t !== name);
+        document.getElementById("tab" + t).classList.toggle("active", t === name);
+      });
+    }
+    document.getElementById("tabBombo").onclick = () => setTab("Bombo");
+    document.getElementById("tabCartones").onclick = () => setTab("Cartones");
+    document.getElementById("tabNavidad").onclick = () => setTab("Navidad");
+
+    // Preload voices on Android/Chrome
+    if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+    regenCards(2);
+    genWordCard();
+    renderBoard();
+  </script>
+</body>
+</html>
