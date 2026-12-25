@@ -150,7 +150,7 @@
         <div style="display:flex;flex-direction:column;gap:12px;">
           <div class="controls">
             <button id="drawBtn" class="primary" type="button">Sacar bola</button>
-            <button id="autoBtn" type="button">Auto (4s)</button>
+            <button id="autoBtn" type="button">Auto (6s)</button>
             <button id="repeatBtn" type="button">Repetir</button>
             <button id="resetBtn" type="button">Reiniciar</button>
           </div>
@@ -248,10 +248,12 @@
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
         u.lang = "es-ES";
-        u.rate = 0.92;
+        u.rate = 0.78;
+        u.pitch = 0.88;
         const voices = window.speechSynthesis.getVoices();
-        const esVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("es"));
-        if (esVoice) u.voice = esVoice;
+        const esVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("es"));
+        const preferred = esVoices.find(v => /monica|mónica|lucia|lucía|elena|laura|paulina|female|mujer|google español/i.test(v.name)) || esVoices[0];
+        if (preferred) u.voice = preferred;
         window.speechSynthesis.speak(u);
       } catch {}
     }
@@ -335,7 +337,7 @@
     function stopAuto() {
       if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
       const btn = document.getElementById("autoBtn");
-      btn.textContent = "Auto (4s)";
+      btn.textContent = "Auto (6s)";
       btn.classList.remove("green");
     }
 
@@ -427,7 +429,7 @@
     document.getElementById("autoBtn").onclick = () => {
       if (autoTimer) { stopAuto(); return; }
       drawBall();
-      autoTimer = setInterval(drawBall, 4000);
+      autoTimer = setInterval(drawBall, 6000);
       const b = document.getElementById("autoBtn");
       b.textContent = "Pausar auto";
       b.classList.add("green");
